@@ -1,0 +1,33 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run Streamlit website",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "streamlit",
+      "args": ["run", "app.py"],
+      "cwd": "${workspaceFolder}",
+      "python": "C:\\Users\\ASUS\\anaconda3\\python.exe",
+      "justMyCode": true
+    },
+    {
+      "name": "Run full pipeline (clean, train, figures, report)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/run_pipeline.py",
+      "cwd": "${workspaceFolder}",
+      "python": "C:\\Users\\ASUS\\anaconda3\\python.exe",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Rebuild report only",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "src.build_report",
+      "cwd": "${workspaceFolder}",
+      "python": "C:\\Users\\ASUS\\anaconda3\\python.exe",
+      "console": "integratedTerminal"
+    }
+  ]
+}
