@@ -7,7 +7,7 @@ MODELS = ROOT / "models"
 FIGURES = ROOT / "reports" / "figures"
 REPORTS = ROOT / "reports"
 
-RAW_XLSX = DATA_RAW / "Bioethanol_nonSaccharomyces_sugarcane_updated.xlsx"
+RAW_XLSX = DATA_RAW / "Bioethanol_dataset_with_paper_links.xlsx"
 CLEAN_CSV = DATA_PROCESSED / "bioethanol_clean.csv"
 FEATURES_CSV = DATA_PROCESSED / "bioethanol_model_ready.csv"
 METRICS_JSON = REPORTS / "metrics.json"

@@ -255,7 +255,7 @@ def run():
 
     # 21 pipeline flowchart
     fig, ax = plt.subplots(figsize=(14, 3.3)); ax.axis("off"); ax.set_xlim(0, 14); ax.set_ylim(0.9, 4)
-    steps = [("Raw literature\ndataset", "176 rows × 22 text\ncolumns (67 papers)"),
+    steps = [("Raw literature\ndataset", f"{len(clean)} experiments × 22\ntext columns ({clean.paper_id.nunique()} papers)"),
              ("Data cleaning", "Regex parsing, unit\nconversion, ontology"),
              ("Imputation", "Domain-aware\n(organism optima)"),
              ("Feature\nengineering", "45 features: CTMI,\ninhibitor risk, caps"),

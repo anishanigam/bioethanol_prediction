@@ -54,6 +54,18 @@ def data():
     return raw, clean, feats
 
 
+@st.cache_data
+def papers():
+    """One row per research paper, counted straight from the dataset's 'Research paper link' column."""
+    raw = data()[0]
+    raw = raw[raw["agent_name"].notna() | raw["ethanol_concentration"].notna()]
+    links = raw["Research paper link"].astype(str).str.strip()
+    links = links[~links.str.lower().isin(["", "nan", "nr", "original paper"])]
+    tbl = links.value_counts().rename_axis("Paper link").reset_index(name="Experiments")
+    tbl.insert(0, "#", range(1, len(tbl) + 1))
+    return tbl
+
+
 def kpi(col, value, label):
     col.markdown(f'<div class="kpi"><div class="v">{value}</div><div class="l">{label}</div></div>', unsafe_allow_html=True)
 
@@ -124,10 +136,13 @@ def page_home():
                 'non-Saccharomyces organisms, and flags process risks before you run the experiment.</p></div>', unsafe_allow_html=True)
     c = st.columns(5)
     kpi(c[0], m["n_records"], "experiments used")
-    kpi(c[1], m["n_papers"], "research papers")
+    kpi(c[1], len(papers()), "research papers")
     kpi(c[2], len(SUBSTRATES), "substrates")
     kpi(c[3], len(ORGANISMS), "organisms")
     kpi(c[4], len(ENZYMES) - 1, "enzymes")
+    st.caption(f"Dataset: {len(data()[0].dropna(subset=['agent_name']))} experiments from **{len(papers())} research papers**. "
+               f"{m['n_records']} experiments (from {m['n_papers']} papers) report an ethanol titer and are used to train the models. "
+               "See the full paper list on the **Datasets** page.")
     st.write("")
     a, b = st.columns([1.3, 1])
     with a:
@@ -407,8 +422,13 @@ def page_data():
     raw, clean, feats = data()
     st.info("The **original dataset is never modified**. Cleaning writes a new file (`bioethanol_clean.csv`) and feature "
             "engineering writes the model-ready training set (`bioethanol_model_ready.csv`).")
-    t1, t2, t3 = st.tabs([f"Raw ({raw.shape[0]}×{raw.shape[1]})", f"Cleaned ({clean.shape[0]}×{clean.shape[1]})",
-                          f"Model-ready ({feats.shape[0]}×{feats.shape[1]})"])
+    pp = papers()
+    m1, m2, m3 = st.columns(3)
+    m1.metric("Research papers", len(pp))
+    m2.metric("Experiments in dataset", int(pp["Experiments"].sum()))
+    m3.metric("Experiments used for training", feats.shape[0])
+    t1, t2, t3, t4 = st.tabs([f"Raw ({raw.shape[0]}×{raw.shape[1]})", f"Cleaned ({clean.shape[0]}×{clean.shape[1]})",
+                              f"Model-ready ({feats.shape[0]}×{feats.shape[1]})", f"Research papers ({len(pp)})"])
     t1.dataframe(raw, width="stretch", height=480)
     with t2:
         st.dataframe(clean, width="stretch", height=480)
@@ -416,11 +436,17 @@ def page_data():
     with t3:
         st.dataframe(feats, width="stretch", height=480)
         st.download_button("⬇️ Download model-ready dataset", feats.to_csv(index=False), "bioethanol_model_ready.csv")
+    with t4:
+        st.caption("Every source paper in the dataset, with the number of experiments taken from it. Click a link to open the paper.")
+        st.dataframe(pp, width="stretch", height=480, hide_index=True,
+                     column_config={"Paper link": st.column_config.LinkColumn("Paper link")})
+        st.download_button("⬇️ Download paper list", pp.to_csv(index=False), "research_papers.csv")
 
 
 def page_about():
     st.title("ℹ️ About the project")
-    st.markdown("""
+    _, _, _, m = artifacts()
+    st.markdown(f"""
 **Title:** AI-based prediction of bioethanol yield from sugarcane and other agro-industrial substrates using
 Saccharomyces and non-Saccharomyces organisms.
 
@@ -431,7 +457,7 @@ Saccharomyces and non-Saccharomyces organisms.
 seen very few failed fermentations. Cardinal temperature/pH models, enzyme–substrate rules and stoichiometric limits
 let the system respond correctly to conditions outside that window.
 
-**Limitations:** 149 labelled experiments from 67 heterogeneous studies; several parameters (pH, time, sugar) were
+**Limitations:** {m['n_records']} labelled experiments from {m['n_papers']} heterogeneous studies; several parameters (pH, time, sugar) were
 frequently not reported and were imputed. Predictions are decision support for experiment planning, not a
 substitute for laboratory validation.
 
@@ -453,4 +479,5 @@ pages = st.navigation([
 with st.sidebar:
     st.markdown("### 🌿 BioEthanol AI")
     st.caption("Bioethanol yield prediction system · Minor project")
+    st.markdown(f"📚 **{len(papers())} research papers** · {int(papers()['Experiments'].sum())} experiments")
 pages.run()
