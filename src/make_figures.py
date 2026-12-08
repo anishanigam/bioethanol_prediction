@@ -259,7 +259,7 @@ def run():
              ("Data cleaning", "Regex parsing, unit\nconversion, ontology"),
              ("Imputation", "Domain-aware\n(organism optima)"),
              ("Feature\nengineering", "45 features: CTMI,\ninhibitor risk, caps"),
-             ("ML training", "8 regressors +\n6 classifiers, CV"),
+             ("ML training", "9 regressors +\n6 classifiers, CV"),
              ("Hybrid predictor", "ML × bioprocess\ncorrection + cap"),
              ("Streamlit app", "Prediction, warnings,\noptimizer, explorer")]
     for i, (t, sub) in enumerate(steps):

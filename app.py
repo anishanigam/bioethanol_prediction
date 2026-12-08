@@ -145,8 +145,8 @@ MAE = {m['best_regressor_test']['MAE']:.1f} g/L.  **Best classifier:** {m['best_
 (test accuracy {m['classification_report']['accuracy']:.0%}).
 """)
     with b:
-        st.image(str(FIGURES / "22_hybrid_architecture.png"), use_container_width=True)
-    st.image(str(FIGURES / "21_methodology_pipeline.png"), use_container_width=True)
+        st.image(str(FIGURES / "22_hybrid_architecture.png"), width="stretch")
+    st.image(str(FIGURES / "21_methodology_pipeline.png"), width="stretch")
 
 
 def page_predict():
@@ -159,7 +159,7 @@ def page_predict():
     l, mid, rgt = st.columns([1.05, 1, 1.15])
     with l:
         st.markdown("#### Predicted ethanol titer")
-        st.plotly_chart(gauge(r["titer"], r["cap"]), use_container_width=True)
+        st.plotly_chart(gauge(r["titer"], r["cap"]), width="stretch")
         st.markdown(f'<span class="badge" style="background:{CLASS_COLOR[r["klass"]]}">{r["klass"]} yield</span>'
                     f'&nbsp; 90% interval: <b>{r["low"]:.1f} – {r["high"]:.1f} g/L</b>', unsafe_allow_html=True)
         st.caption("Red marker = physical maximum (0.511 g/g × sugar, limited by the organism's ethanol tolerance).")
@@ -176,7 +176,7 @@ def page_predict():
         fig = go.Figure(go.Bar(x=list(p.values()), y=list(p.keys()), orientation="h",
                                marker_color=[CLASS_COLOR[k] for k in p], text=[f"{v:.0%}" for v in p.values()]))
         fig.update_layout(height=170, margin=dict(l=0, r=0, t=26, b=0), title="ML classifier probability (before correction)", xaxis_range=[0, 1])
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     with rgt:
         st.markdown("#### Process risk assessment")
         show_alerts(r["warnings"])
@@ -188,19 +188,19 @@ def page_predict():
     with t1:
         sw = sweep(inp, "temperature", np.arange(15, 70.5, 1.5))
         st.plotly_chart(sweep_chart(sw, "Temperature (°C)", inp["temperature"], (o["T_opt"] - 3, o["T_opt"] + 3), o["T_max"]),
-                        use_container_width=True)
+                        width="stretch")
     with t2:
         sw = sweep(inp, "pH", np.arange(2.5, 8.6, 0.25))
-        st.plotly_chart(sweep_chart(sw, "pH", inp["pH"], (o["pH_opt"] - 0.5, o["pH_opt"] + 0.5), None), use_container_width=True)
+        st.plotly_chart(sweep_chart(sw, "pH", inp["pH"], (o["pH_opt"] - 0.5, o["pH_opt"] + 0.5), None), width="stretch")
     with t3:
         sw = sweep(inp, "time_h", np.arange(6, 241, 6))
-        st.plotly_chart(sweep_chart(sw, "Time (h)", inp["time_h"], None, None), use_container_width=True)
+        st.plotly_chart(sweep_chart(sw, "Time (h)", inp["time_h"], None, None), width="stretch")
     with t4:
         f = r["factors"]
         fig = go.Figure(go.Bar(x=list(f.keys()), y=list(f.values()), marker_color=[GREEN if v > 0.9 else ORANGE if v > 0.6 else RED for v in f.values()],
                                text=[f"{v:.2f}" for v in f.values()], textposition="outside"))
         fig.update_layout(yaxis_range=[0, 1.15], height=340, title="Bioprocess correction factors (1.0 = no penalty)")
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         st.caption("Final titer = min( ML estimate × product of factors , physical cap ).")
     rep = pd.DataFrame([{**inp, "predicted_titer_gL": round(r["titer"], 2), "yield_class": r["klass"], "yield_gg": round(r["yield_gg"], 3),
                          "efficiency_pct": round(r["efficiency_pct"], 1), "productivity_gLh": round(r["productivity"], 3),
@@ -279,7 +279,7 @@ def page_explorer():
                f"→ **{best.Titer_gL:.1f} g/L** ({best.Class}).")
     t1, t2, t3 = st.tabs(["Ranking table", "Heatmap", "Top 10"])
     with t1:
-        st.dataframe(res, use_container_width=True, height=420,
+        st.dataframe(res, width="stretch", height=420,
                      column_config={"Titer_gL": st.column_config.ProgressColumn("Titer (g/L)", min_value=0, max_value=float(max(res.Titer_gL.max(), 1)), format="%.1f")})
         st.download_button("⬇️ Download ranking (CSV)", res.to_csv(index=False), "combination_ranking.csv")
     with t2:
@@ -287,12 +287,12 @@ def page_explorer():
         fig = px.imshow(hm, color_continuous_scale="RdYlGn", aspect="auto", text_auto=".1f",
                         labels=dict(color="Best titer (g/L)"), title="Best titer for each organism × substrate (over selected enzymes)")
         fig.update_layout(height=120 + 45 * len(hm))
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     with t3:
         top = res.head(10).copy(); top["Design"] = top.Substrate.str[:28] + " | " + top.Enzyme.str[:18] + " | " + top.Organism.str[:22]
         fig = px.bar(top[::-1], x="Titer_gL", y="Design", color="Class", color_discrete_map=CLASS_COLOR, orientation="h", text="Titer_gL")
         fig.update_layout(height=480)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
 
 def page_optimizer():
@@ -325,10 +325,10 @@ def page_optimizer():
                                    colorbar=dict(title="g/L")))
         fig.add_trace(go.Scatter(x=[best["T"]], y=[best.pH], mode="markers", marker=dict(symbol="star", size=18, color="black"), name="optimum"))
         fig.update_layout(title=f"Response surface at {best.time:.0f} h", xaxis_title="Temperature (°C)", yaxis_title="pH", height=480)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         tt = g.groupby("time").titer.max().reset_index()
         st.plotly_chart(px.line(tt, x="time", y="titer", markers=True, title="Best achievable titer vs fermentation time",
-                                labels={"time": "Time (h)", "titer": "Titer (g/L)"}), use_container_width=True)
+                                labels={"time": "Time (h)", "titer": "Titer (g/L)"}), width="stretch")
 
 
 def page_insights():
@@ -340,21 +340,21 @@ def page_insights():
     kpi(c[2], f"{clean.ethanol_yield_gg.mean():.2f} g/g", "mean yield"); kpi(c[3], f"{clean.temperature_C.median():.0f} °C", "median temperature")
     st.write("")
     a, b = st.columns(2)
-    a.plotly_chart(px.histogram(d, x="ethanol_titer_gL", nbins=30, color_discrete_sequence=[GREEN], title="Ethanol titer distribution"), use_container_width=True)
+    a.plotly_chart(px.histogram(d, x="ethanol_titer_gL", nbins=30, color_discrete_sequence=[GREEN], title="Ethanol titer distribution"), width="stretch")
     b.plotly_chart(px.pie(clean, names="substrate_category", hole=0.45, title="Substrate categories",
-                          color_discrete_sequence=px.colors.sequential.Greens_r), use_container_width=True)
+                          color_discrete_sequence=px.colors.sequential.Greens_r), width="stretch")
     by = st.selectbox("Compare titer by", ["organism", "substrate_category", "fermentation_mode", "pretreatment_class", "enzyme_group"])
     order = d.groupby(by).ethanol_titer_gL.median().sort_values(ascending=False).index
     fig = px.box(d, x=by, y="ethanol_titer_gL", points="all", category_orders={by: list(order)}, color_discrete_sequence=[GREEN])
     fig.update_layout(height=470, xaxis_tickangle=-30)
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     xcol = st.selectbox("Scatter: x-axis", ["temperature_C", "pH", "time_h", "initial_sugar_gL", "solids_loading_pct", "enzyme_loading_FPU_g"])
     st.plotly_chart(px.scatter(d, x=xcol, y="ethanol_titer_gL", color="substrate_category", hover_data=["substrate_name", "organism"],
-                               title=f"Ethanol titer vs {xcol}"), use_container_width=True)
+                               title=f"Ethanol titer vs {xcol}"), width="stretch")
     st.subheader("Report figures")
     figs = sorted(FIGURES.glob("*.png"))
     sel = st.selectbox("Figure", [f.name for f in figs])
-    st.image(str(FIGURES / sel), use_container_width=True)
+    st.image(str(FIGURES / sel), width="stretch")
 
 
 def page_models():
@@ -371,16 +371,16 @@ Model selection uses **repeated 5-fold CV (3 × 5 = 15 fits)** on the training s
 checks how well the model generalises to *studies it has never seen*. The target is modelled as log(1 + titer).
 """)
     st.subheader("Regression models")
-    st.dataframe(reg.style.format(precision=3).highlight_max(subset=["CV_R2", "Test_R2"], color="#cdebd9"), use_container_width=True)
+    st.dataframe(reg.style.format(precision=3).highlight_max(subset=["CV_R2", "Test_R2"], color="#cdebd9"), width="stretch")
     a, b = st.columns(2)
-    a.image(str(FIGURES / "14_actual_vs_predicted.png"), use_container_width=True)
-    b.image(str(FIGURES / "16_feature_importance.png"), use_container_width=True)
+    a.image(str(FIGURES / "14_actual_vs_predicted.png"), width="stretch")
+    b.image(str(FIGURES / "16_feature_importance.png"), width="stretch")
     st.subheader("Yield-class classifiers")
-    st.dataframe(clf.style.format(precision=3).highlight_max(subset=["CV_F1_macro", "Test_Accuracy"], color="#cdebd9"), use_container_width=True)
+    st.dataframe(clf.style.format(precision=3).highlight_max(subset=["CV_F1_macro", "Test_Accuracy"], color="#cdebd9"), width="stretch")
     a, b = st.columns(2)
-    a.image(str(FIGURES / "17_confusion_matrix.png"), use_container_width=True)
+    a.image(str(FIGURES / "17_confusion_matrix.png"), width="stretch")
     rep = pd.DataFrame(m["classification_report"]).T.drop(columns="support", errors="ignore")
-    b.dataframe(rep.style.format(precision=3), use_container_width=True)
+    b.dataframe(rep.style.format(precision=3), width="stretch")
 
 
 def page_knowledge():
@@ -388,18 +388,18 @@ def page_knowledge():
     t1, t2, t3, t4 = st.tabs(["Organisms", "Enzymes", "Substrates", "Pretreatments"])
     with t1:
         df = pd.DataFrame(ORGANISMS).T.rename_axis("Organism").reset_index()
-        st.dataframe(df, use_container_width=True, height=520)
+        st.dataframe(df, width="stretch", height=520)
         sel = st.multiselect("Compare temperature response", list(ORGANISMS), ["Saccharomyces cerevisiae", "Kluyveromyces marxianus", "Scheffersomyces stipitis"])
         T = np.linspace(10, 70, 200)
         fig = go.Figure([go.Scatter(x=T, y=[ctmi(t, ORGANISMS[o]["T_min"], ORGANISMS[o]["T_opt"], ORGANISMS[o]["T_max"]) for t in T], name=o) for o in sel])
         fig.update_layout(xaxis_title="Temperature (°C)", yaxis_title="Relative activity", height=380)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     with t2:
-        st.dataframe(pd.DataFrame(ENZYMES).T.rename_axis("Enzyme").reset_index(), use_container_width=True)
+        st.dataframe(pd.DataFrame(ENZYMES).T.rename_axis("Enzyme").reset_index(), width="stretch")
     with t3:
-        st.dataframe(pd.DataFrame(SUBSTRATES).T.rename_axis("Substrate").reset_index(), use_container_width=True, height=520)
+        st.dataframe(pd.DataFrame(SUBSTRATES).T.rename_axis("Substrate").reset_index(), width="stretch", height=520)
     with t4:
-        st.dataframe(pd.DataFrame(PRETREATMENTS).T.rename_axis("Pretreatment").reset_index(), use_container_width=True)
+        st.dataframe(pd.DataFrame(PRETREATMENTS).T.rename_axis("Pretreatment").reset_index(), width="stretch")
 
 
 def page_data():
@@ -409,12 +409,12 @@ def page_data():
             "engineering writes the model-ready training set (`bioethanol_model_ready.csv`).")
     t1, t2, t3 = st.tabs([f"Raw ({raw.shape[0]}×{raw.shape[1]})", f"Cleaned ({clean.shape[0]}×{clean.shape[1]})",
                           f"Model-ready ({feats.shape[0]}×{feats.shape[1]})"])
-    t1.dataframe(raw, use_container_width=True, height=480)
+    t1.dataframe(raw, width="stretch", height=480)
     with t2:
-        st.dataframe(clean, use_container_width=True, height=480)
+        st.dataframe(clean, width="stretch", height=480)
         st.download_button("⬇️ Download cleaned dataset", clean.to_csv(index=False), "bioethanol_clean.csv")
     with t3:
-        st.dataframe(feats, use_container_width=True, height=480)
+        st.dataframe(feats, width="stretch", height=480)
         st.download_button("⬇️ Download model-ready dataset", feats.to_csv(index=False), "bioethanol_model_ready.csv")
 
 
